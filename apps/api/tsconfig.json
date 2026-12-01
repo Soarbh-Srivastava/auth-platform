@@ -1,4 +1,5 @@
 {
+  "extends": "../../packages/typescript-config/node.json",
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
