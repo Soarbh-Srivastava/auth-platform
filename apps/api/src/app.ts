@@ -2,25 +2,39 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 
-const app = express();
+import { env } from "./config/env";
+import { createModules } from "./composition/modules";
 
-app.use(helmet());
+import { notFoundHandler } from "./shared/errors/not-found";
+import { errorHandler } from "./shared/errors/error-handler";
 
-app.use(
-  cors({
-    origin: "http://127.0.0.1:5173",
-    credentials: true,
-  }),
-);
+export function createApp() {
+  const app = express();
+  const module = createModules();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+  app.use(helmet());
 
-app.get("/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "API is healthy",
+  app.use(
+    cors({
+      origin: env.CLIENT_URL,
+      credentials: true,
+    }),
+  );
+
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+
+  app.get("/health", (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "API is healthy",
+    });
   });
-});
 
-export default app;
+  app.use("/api/auth", module.auth);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import app from "../src/app.js";
+import { createApp } from "../src/app.js";
 
 describe("GET /health", () => {
-  let server: ReturnType<typeof app.listen>;
+  let server: ReturnType<ReturnType<typeof createApp>["listen"]>;
   let baseUrl: string;
 
   beforeAll(async () => {
-    server = app.listen(0, "127.0.0.1");
+    server = createApp().listen(0, "127.0.0.1");
     await new Promise<void>((resolve) => server.once("listening", resolve));
 
     const address = server.address();

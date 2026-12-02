@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "eslint .",
-    "architecture:check": "depcruise --config .dependency-cruiser.cjs apps/api/src",
+    "lint": "turbo lint",
+    "architecture:check": "depcruise --config .dependency-cruiser.cjs apps/api/src --exclude '^node_modules/'",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:watch": "turbo test:watch",

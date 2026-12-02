@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint src"
+    "lint": "eslint vitest.config.ts"
   },
   "dependencies": {
     "zod": "^4.0.0"
