@@ -3,14 +3,13 @@ import helmet from "helmet";
 import cors from "cors";
 
 import { env } from "./config/env";
-import { createModules } from "./composition/modules";
+import { createAuthRoutes } from "./modules/auth/presentation/auth.routes";
 
 import { notFoundHandler } from "./shared/errors/not-found";
 import { errorHandler } from "./shared/errors/error-handler";
 
 export function createApp() {
   const app = express();
-  const module = createModules();
 
   app.use(helmet());
 
@@ -31,7 +30,7 @@ export function createApp() {
     });
   });
 
-  app.use("/api/auth", module.auth);
+  app.use("/api/auth", createAuthRoutes());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

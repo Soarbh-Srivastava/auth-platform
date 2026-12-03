@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 
-import { AppError } from "./ app-error";
+import { isAppError } from "./app-error";
 import { env } from "../../config/env.js";
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
@@ -9,7 +9,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     return;
   }
 
-  if (error instanceof AppError) {
+  if (isAppError(error)) {
     res.status(error.statusCode).json({
       success: false,
       error: {

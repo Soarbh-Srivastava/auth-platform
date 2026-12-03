@@ -1,9 +1,10 @@
 import type { RequestHandler } from "express";
 
-import { AppError } from "./ app-error";
+import { createAppError } from "./app-error";
+
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(
-    new AppError(
+    createAppError(
       404,
       "ROUTE_NOT_FOUND",
       `Route ${req.method} ${req.originalUrl} not found`,

@@ -12,6 +12,9 @@ const envSchema = z.object({
   CLIENT_URL: z.url(),
   ACCESS_TOKEN_SECRET: string().optional(),
   REFRESH_TOKEN_SECRET: string().optional(),
+  RESEND_API_KEY: string().min(1),
+  EMAIL_FROM: z.string().min(1),
+  APP_URL: z.url(),
 });
 
 const result = envSchema.safeParse(process.env);
