@@ -10,6 +10,14 @@ import { createRegisterUser } from "../modules/auth/application/use-cases/regist
 
 import { createGetUserByEmail } from "../modules/auth/application/use-cases/get-user-by-email.js";
 
+import { generateVerificationToken } from "../modules/auth/application/services/verification-token.service.js";
+
+import { createRegisterUserWithVerification } from "../modules/auth/application/use-cases/register-user-with-verification.js";
+
+import { createVerifyEmail } from "../modules/auth/application/use-cases/verify-email.js";
+import { env } from "../config/env.js";
+import { createMongooseVerificationTokenRepository } from "../modules/auth/infrastructure/persistence/mongoose/schemas/mongoose-verification-token.repository";
+
 export const createModules = () => {
   const userRepository = createMongooseUserRepository();
 
@@ -23,6 +31,21 @@ export const createModules = () => {
   const getUserByEmail = createGetUserByEmail(userRepository);
 
   const authRouter = createAuthRoutes();
+  const verificationTokenRepository =
+    createMongooseVerificationTokenRepository();
+
+  const registerUserWithVerification = createRegisterUserWithVerification({
+    registerUser,
+    verificationTokenRepository,
+    emailProvider,
+    generateVerificationToken,
+    appUrl: env.APP_URL,
+  });
+
+  const verifyEmail = createVerifyEmail({
+    userRepository,
+    verificationTokenRepository,
+  });
 
   return {
     authRouter,
@@ -32,6 +55,9 @@ export const createModules = () => {
       emailProvider,
       registerUser,
       getUserByEmail,
+      verificationTokenRepository,
+      registerUserWithVerification,
+      verifyEmail,
     },
   };
 };

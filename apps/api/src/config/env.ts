@@ -1,20 +1,18 @@
 import "dotenv/config";
-
-import { string, z } from "zod";
+import { z } from "zod";
 
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-
   PORT: z.coerce.number().positive().default(3000),
-  MONGODB_URI: string().min(1, "MongoDB URI is required"),
+  MONGODB_URI: z.string().min(1, "MongoDB URI is required"),
   CLIENT_URL: z.url(),
-  ACCESS_TOKEN_SECRET: string().optional(),
-  REFRESH_TOKEN_SECRET: string().optional(),
-  RESEND_API_KEY: string().min(1),
+  ACCESS_TOKEN_SECRET: z.string().optional(),
+  REFRESH_TOKEN_SECRET: z.string().optional(),
+  RESEND_API_KEY: z.string().min(1),
   EMAIL_FROM: z.string().min(1),
-  APP_URL: z.url(),
+  APP_URL: z.url().default("http://127.0.0.1:5173"),
 });
 
 const result = envSchema.safeParse(process.env);

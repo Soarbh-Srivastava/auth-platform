@@ -5,4 +5,5 @@ export type UserRepository = {
   findById: (id: string) => Promise<User | null>;
   create: (data: CreateUserData) => Promise<User>;
   existsByEmail: (email: string) => Promise<boolean>;
+  markEmailVerified: (id: string) => Promise<boolean>;
 };

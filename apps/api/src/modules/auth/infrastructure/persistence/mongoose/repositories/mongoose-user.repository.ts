@@ -70,6 +70,18 @@ export const createMongooseUserRepository = (): UserRepository => ({
     return toDomain(document.toObject());
   },
 
+  markEmailVerified: async (id) => {
+    if (!mongoose.isValidObjectId(id)) {
+      return false;
+    }
+
+    const result = await UserModel.updateOne(
+      { _id: id },
+      { $set: { isEmailVerified: true } },
+    );
+
+    return result.matchedCount === 1;
+  },
   existsByEmail: async (email) => {
     const exists = await UserModel.exists({
       email: email.trim().toLowerCase(),

@@ -22,6 +22,7 @@ describe("registerUser", () => {
       findByEmail: vi.fn().mockResolvedValue(null),
       findById: vi.fn().mockResolvedValue(null),
       existsByEmail: vi.fn().mockResolvedValue(false),
+      markEmailVerified: vi.fn().mockResolvedValue(false),
       create: vi.fn().mockResolvedValue(mockUser),
     };
 
@@ -53,7 +54,8 @@ describe("registerUser", () => {
     const repository: UserRepository = {
       findByEmail: vi.fn().mockResolvedValue(mockUser),
       findById: vi.fn(),
-      existsByEmail: vi.fn(),
+      existsByEmail: vi.fn().mockResolvedValue(true),
+      markEmailVerified: vi.fn(),
       create: vi.fn(),
     };
 

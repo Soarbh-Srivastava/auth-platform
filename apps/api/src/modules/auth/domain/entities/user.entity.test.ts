@@ -8,14 +8,14 @@ describe("createUser", () => {
     const user = createUser(
       {
         name: "John Doe",
-        email: "jhon@example.com",
+        email: "  JOHN@EXAMPLE.COM ",
         passwordHash: "hashed-password",
       },
       "user-123",
       now,
     );
     expect(user.id).toBe("user-123");
-    expect(user.email).toBe(false);
+    expect(user.email).toBe("john@example.com");
     expect(user.isEmailVerified).toBe(false);
     expect(user.createdAt).toEqual(now);
     expect(user.updatedAt).toEqual(now);
