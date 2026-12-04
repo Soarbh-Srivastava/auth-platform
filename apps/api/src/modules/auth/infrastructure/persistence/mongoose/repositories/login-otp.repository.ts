@@ -25,14 +25,16 @@ export const createMongooseLoginOtpRepository = (): LoginOtpRepository => ({
     };
   },
 
-  incrementAttempts: async (userId) => {
+  incrementAttemptsIfAllowed: async (userId, maxAttempts, now) => {
     const document = await LoginOtpModel.findOneAndUpdate(
-      {},
+      {
+        userId,
+        attempts: { $lt: maxAttempts },
+        expiresAt: { $gt: now },
+      },
       { $inc: { attempts: 1 } },
       { new: true },
     )
-      .where("userId")
-      .equals(userId)
       .select({ attempts: 1 })
       .lean();
 
@@ -49,5 +51,17 @@ export const createMongooseLoginOtpRepository = (): LoginOtpRepository => ({
 
   deleteByUserId: async (userId) => {
     await LoginOtpModel.deleteOne().where("userId").equals(userId);
+  },
+  consumeIfValid: async (id, otpHash, now, maxAttempts) => {
+    const document = await LoginOtpModel.findOneAndDelete({
+      _id: id,
+      otpHash,
+      expiresAt: { $gt: now },
+      attempts: { $lte: maxAttempts },
+    })
+      .select({ _id: 1 })
+      .lean();
+
+    return document !== null;
   },
 });
