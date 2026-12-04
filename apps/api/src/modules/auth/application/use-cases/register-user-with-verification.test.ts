@@ -35,7 +35,7 @@ describe("registerUserWithVerification", () => {
       },
       emailProvider: { sendEmail },
       generateVerificationToken,
-      appUrl: "http://localhost:5173",
+      apiUrl: "http://localhost:4000",
     });
 
     const result = await register({
@@ -61,7 +61,9 @@ describe("registerUserWithVerification", () => {
     const email = sendEmail.mock.calls[0][0];
 
     expect(email.to).toBe("test@example.com");
-    expect(email.html).toContain("http://localhost:5173/verify-email?token=");
+    expect(email.html).toContain(
+      "http://localhost:4000/api/auth/verify-email?token=",
+    );
     expect(email.html).toContain("a".repeat(64));
   });
 });

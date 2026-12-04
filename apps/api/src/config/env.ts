@@ -12,7 +12,7 @@ const envSchema = z.object({
   REFRESH_TOKEN_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().min(1),
   EMAIL_FROM: z.string().min(1),
-  APP_URL: z.url().default("http://127.0.0.1:5173"),
+  API_URL: z.url().default("http://127.0.0.1:3000"),
 });
 
 const result = envSchema.safeParse(process.env);

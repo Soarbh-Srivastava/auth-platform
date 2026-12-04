@@ -1,14 +1,12 @@
+import type { RegisterInput } from "@auth-platform/contracts";
+
 import type { UserRepository } from "../../domain/repositories/user.repository.js";
 
 import { createAppError } from "../../../../shared/errors/app-error.js";
 
 import type { User } from "../../domain/entities/user.entity.js";
 
-export type RegisterUserInput = {
-  name: string;
-  email: string;
-  password: string;
-};
+export type RegisterUserInput = RegisterInput;
 
 type RegisterUserDependencies = {
   userRepository: UserRepository;

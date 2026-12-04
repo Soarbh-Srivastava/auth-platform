@@ -1,0 +1,7 @@
+import { z } from "zod";
+
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().email().max(254),
+});
+
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
