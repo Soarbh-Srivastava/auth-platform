@@ -89,6 +89,7 @@ export const createRequestLoginOtp = ({
 
     return {
       message: "Login verification code sent",
+      userId: user.id,
     };
   };
 };

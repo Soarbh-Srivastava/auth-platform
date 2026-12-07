@@ -22,17 +22,17 @@ export const setAuthCookies = (
   accessToken: string,
   refreshToken: string,
 ) => {
-  res.cookie("accessToken", accessToken, accessCookieOptions);
-  res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+  res.cookie("access_token", accessToken, accessCookieOptions);
+  res.cookie("refresh_token", refreshToken, refreshCookieOptions);
 };
 
 export const clearAuthCookies = (res: Response): void => {
-  res.clearCookie("accessToken", {
+  res.clearCookie("access_token", {
     ...accessCookieOptions,
     maxAge: undefined,
   });
 
-  res.clearCookie("refreshToken", {
+  res.clearCookie("refresh_token", {
     ...refreshCookieOptions,
     maxAge: undefined,
   });

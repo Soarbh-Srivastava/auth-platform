@@ -9,9 +9,8 @@ import { createModules } from "./composition/modules";
 import { notFoundHandler } from "./shared/errors/not-found";
 import { errorHandler } from "./shared/errors/error-handler";
 
-export function createApp() {
+export function createApp(authRouter = createModules().authRouter) {
   const app = express();
-  const { authRouter } = createModules();
 
   app.use(helmet());
 

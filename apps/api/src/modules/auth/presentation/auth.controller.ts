@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import type { RegisterInput } from "@auth-platform/contracts";
 
+import { setAuthCookies, clearAuthCookies } from "./utils/auth-cookies.js";
+
 type AuthControllerDependencies = {
   registerUserWithVerification: (input: RegisterInput) => Promise<{
     id: string;
@@ -12,8 +14,38 @@ type AuthControllerDependencies = {
   }>;
 
   verifyEmail: (token: string) => Promise<void>;
-
   resendVerificationEmail: (email: string) => Promise<void>;
+
+  requestLoginOtp: (input: {
+    email: string;
+    password: string;
+  }) => Promise<{ message: string; userId: string }>;
+
+  verifyLoginOtp: (input: { userId: string; otp: string }) => Promise<{
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      isEmailVerified: boolean;
+    };
+  }>;
+
+  completeLogin: (input: { userId: string }) => Promise<{
+    accessToken: string;
+    refreshToken: string;
+    sessionId: string;
+    expiresAt: Date;
+  }>;
+
+  refreshSession: (input: { refreshToken: string }) => Promise<{
+    accessToken: string;
+    refreshToken: string;
+    sessionId: string;
+    expiresAt: Date;
+  }>;
+
+  logout: (input: { sessionId: string }) => Promise<void>;
+  logoutAll: (input: { userId: string }) => Promise<void>;
 };
 
 export const createAuthController = (
@@ -65,6 +97,117 @@ export const createAuthController = (
         success: true,
         message:
           "If the account requires verification, a verification email will be sent.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  login: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await dependencies.requestLoginOtp(req.body);
+
+      res.status(200).json({
+        success: true,
+        message: result.message,
+        data: {
+          userId: result.userId,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  verifyLoginOtp: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { user } = await dependencies.verifyLoginOtp(req.body);
+
+      const tokens = await dependencies.completeLogin({
+        userId: user.id,
+      });
+
+      setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+
+      res.status(200).json({
+        success: true,
+        message: "Login successful.",
+        data: {
+          user,
+          sessionExpiresAt: tokens.expiresAt,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  refresh: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const refreshToken = req.cookies?.refresh_token;
+
+      if (typeof refreshToken !== "string" || !refreshToken) {
+        clearAuthCookies(res);
+
+        return res.status(401).json({
+          success: false,
+          message: "Refresh token required.",
+        });
+      }
+
+      const tokens = await dependencies.refreshSession({ refreshToken });
+
+      setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+
+      res.status(200).json({
+        success: true,
+        message: "Session refreshed.",
+      });
+    } catch (error) {
+      clearAuthCookies(res);
+      next(error);
+    }
+  },
+
+  logout: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth as
+        { userId: string; sessionId: string } | undefined;
+
+      if (auth) {
+        await dependencies.logout({ sessionId: auth.sessionId });
+      }
+
+      clearAuthCookies(res);
+
+      res.status(200).json({
+        success: true,
+        message: "Logged out successfully.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  logoutAll: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth as
+        { userId: string; sessionId: string } | undefined;
+
+      if (!auth) {
+        return res.status(401).json({
+          success: false,
+          message: "Authentication required.",
+        });
+      }
+
+      await dependencies.logoutAll({ userId: auth.userId });
+
+      clearAuthCookies(res);
+
+      res.status(200).json({
+        success: true,
+        message: "Logged out from all devices.",
       });
     } catch (error) {
       next(error);
