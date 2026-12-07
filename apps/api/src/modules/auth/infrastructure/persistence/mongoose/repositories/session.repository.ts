@@ -1,6 +1,23 @@
+import type { Types } from "mongoose";
+
+import type { Session } from "../../../../domain/entities/session.entity";
 import type { SessionRepository } from "../../../../domain/repositories/session.repository";
 
 import { SessionModel } from "../models/session.model";
+import type { SessionDocument } from "../schemas/session.schema";
+
+const mapSession = (
+  session: SessionDocument & { _id: Types.ObjectId },
+): Session => ({
+  id: session._id.toString(),
+  userId: session.userId.toString(),
+  refreshTokenHash: session.refreshTokenHash,
+  previousRefreshTokenHashes: session.previousRefreshTokenHashes,
+  expiresAt: session.expiresAt,
+  revokedAt: session.revokedAt ?? null,
+  createdAt: session.createdAt,
+  updatedAt: session.updatedAt,
+});
 
 export const createMongooseSessionRepository = (): SessionRepository => ({
   create: async (input) => {
@@ -10,33 +27,13 @@ export const createMongooseSessionRepository = (): SessionRepository => ({
       revokedAt: null,
     });
 
-    return {
-      id: document._id.toString(),
-      userId: document.userId.toString(),
-      refreshTokenHash: document.refreshTokenHash,
-      previousRefreshTokenHashes: document.previousRefreshTokenHashes,
-      expiresAt: document.expiresAt,
-      revokedAt: document.revokedAt ?? null,
-      createdAt: document.createdAt,
-      updatedAt: document.updatedAt,
-    };
+    return mapSession(document);
   },
 
   findById: async (id) => {
     const document = await SessionModel.findById(id).lean();
 
-    if (!document) return null;
-
-    return {
-      id: document._id.toString(),
-      userId: document.userId.toString(),
-      refreshTokenHash: document.refreshTokenHash,
-      previousRefreshTokenHashes: document.previousRefreshTokenHashes,
-      expiresAt: document.expiresAt,
-      revokedAt: document.revokedAt ?? null,
-      createdAt: document.createdAt,
-      updatedAt: document.updatedAt,
-    };
+    return document ? mapSession(document) : null;
   },
 
   findByCurrentRefreshTokenHash: async (hash) => {
@@ -44,18 +41,15 @@ export const createMongooseSessionRepository = (): SessionRepository => ({
       refreshTokenHash: hash,
     }).lean();
 
-    if (!document) return null;
+    return document ? mapSession(document) : null;
+  },
 
-    return {
-      id: document._id.toString(),
-      userId: document.userId.toString(),
-      refreshTokenHash: document.refreshTokenHash,
-      previousRefreshTokenHashes: document.previousRefreshTokenHashes,
-      expiresAt: document.expiresAt,
-      revokedAt: document.revokedAt ?? null,
-      createdAt: document.createdAt,
-      updatedAt: document.updatedAt,
-    };
+  findByPreviousRefreshTokenHash: async (hash) => {
+    const session = await SessionModel.findOne({
+      previousRefreshTokenHashes: hash,
+    }).lean();
+
+    return session ? mapSession(session) : null;
   },
 
   rotateRefreshToken: async ({

@@ -13,6 +13,14 @@ export default tseslint.config(
     ],
   },
 
+  {
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+
   js.configs.recommended,
 
   ...tseslint.configs.recommended,

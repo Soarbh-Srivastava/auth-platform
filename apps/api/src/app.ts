@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import { env } from "./config/env";
 import { createModules } from "./composition/modules";
@@ -23,6 +24,7 @@ export function createApp() {
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+  app.use(cookieParser());
 
   app.get("/health", (_req, res) => {
     res.status(200).json({

@@ -1,4 +1,3 @@
-
 import type { Session } from "../entities/session.entity";
 
 export type CreateSessionInput = {
@@ -19,18 +18,13 @@ export type SessionRepository = {
 
   findById(id: string): Promise<Session | null>;
 
-  findByCurrentRefreshTokenHash(
-    hash: string,
-  ): Promise<Session | null>;
+  findByCurrentRefreshTokenHash(hash: string): Promise<Session | null>;
 
-  rotateRefreshToken(
-    input: RotateSessionInput,
-  ): Promise<boolean>;
+  rotateRefreshToken(input: RotateSessionInput): Promise<boolean>;
 
   revokeById(id: string, now: Date): Promise<boolean>;
 
-  revokeAllByUserId(
-    userId: string,
-    now: Date,
-  ): Promise<void>;
+  revokeAllByUserId(userId: string, now: Date): Promise<void>;
+
+  findByPreviousRefreshTokenHash(hash: string): Promise<Session | null>;
 };

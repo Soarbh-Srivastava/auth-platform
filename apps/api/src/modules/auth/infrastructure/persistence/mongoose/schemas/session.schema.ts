@@ -1,4 +1,3 @@
-
 import { Schema, type InferSchemaType } from "mongoose";
 
 export const sessionSchema = new Schema(
@@ -35,9 +34,7 @@ export const sessionSchema = new Schema(
 
 export type SessionDocument = InferSchemaType<typeof sessionSchema>;
 
-sessionSchema.index(
-  { expiresAt: 1 },
-  { expireAfterSeconds: 0 },
-);
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 sessionSchema.index({ userId: 1, revokedAt: 1 });
+sessionSchema.index({ previousRefreshTokenHashes: 1 });
