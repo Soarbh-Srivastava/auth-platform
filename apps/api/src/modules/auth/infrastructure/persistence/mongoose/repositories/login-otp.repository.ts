@@ -33,7 +33,7 @@ export const createMongooseLoginOtpRepository = (): LoginOtpRepository => ({
         expiresAt: { $gt: now },
       },
       { $inc: { attempts: 1 } },
-      { new: true },
+      { returnDocument: "after" },
     )
       .select({ attempts: 1 })
       .lean();

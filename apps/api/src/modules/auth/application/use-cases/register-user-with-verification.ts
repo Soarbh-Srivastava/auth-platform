@@ -12,7 +12,7 @@ type RegisterUserWithVerificationDependencies = {
   verificationTokenRepository: VerificationTokenRepository;
   emailProvider: EmailProvider;
   generateVerificationToken: (now?: Date) => GeneratedVerificationToken;
-  apiUrl: string;
+  clientUrl: string;
 };
 
 export const createRegisterUserWithVerification = (
@@ -31,10 +31,7 @@ export const createRegisterUserWithVerification = (
       expiresAt: verificationToken.expiresAt,
     });
 
-    const verificationUrl = new URL(
-      "/api/auth/verify-email",
-      dependencies.apiUrl,
-    );
+    const verificationUrl = new URL("/verify-email", dependencies.clientUrl);
 
     verificationUrl.searchParams.set("token", verificationToken.token);
 

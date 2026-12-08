@@ -238,12 +238,13 @@ const createTestApp = () => {
   });
 
   const authRouter = createAuthRouter({
+    getUserById: repositories.userRepository.findById,
     registerUserWithVerification: createRegisterUserWithVerification({
       registerUser,
       verificationTokenRepository: repositories.verificationTokenRepository,
       emailProvider,
       generateVerificationToken,
-      apiUrl,
+      clientUrl: "http://127.0.0.1:5173",
     }),
     verifyEmail: createVerifyEmail({
       userRepository: repositories.userRepository,
@@ -253,7 +254,7 @@ const createTestApp = () => {
       userRepository: repositories.userRepository,
       verificationTokenRepository: repositories.verificationTokenRepository,
       emailProvider,
-      apiUrl,
+      clientUrl: "http://127.0.0.1:5173",
     }),
     requestLoginOtp: createRequestLoginOtp({
       userRepository: repositories.userRepository,
@@ -294,7 +295,7 @@ const createTestApp = () => {
 const latestVerificationToken = (emails: SendEmailInput[]): string => {
   const text = emails.at(-1)?.text;
   const token = text?.match(
-    /\/api\/auth\/verify-email\?token=([a-f0-9]{64})/i,
+    /\/verify-email\?token=([a-f0-9]{64})/i,
   )?.[1];
   if (!token) throw new Error("Verification email did not contain a token");
   return token;
@@ -308,10 +309,17 @@ const latestOtp = (emails: SendEmailInput[]): string => {
 };
 
 const getCookie = (
-  headers: string[] | undefined,
+  headers: string | string[] | undefined,
   name: "access_token" | "refresh_token",
 ): string => {
-  const cookie = headers?.find((header) => header.startsWith(`${name}=`));
+  const cookieHeaders = Array.isArray(headers)
+    ? headers
+    : headers
+      ? [headers]
+      : [];
+  const cookie = cookieHeaders.find((header) =>
+    header.startsWith(`${name}=`),
+  );
   if (!cookie) throw new Error(`Response did not set ${name}`);
   return cookie.split(";")[0]!;
 };
@@ -350,6 +358,10 @@ describe("auth API integration", () => {
     const unauthenticatedLogoutAll = await api.post("/api/auth/logout-all");
     expect(unauthenticatedLogoutAll.status).toBe(401);
     expect(unauthenticatedLogoutAll.body.error.code).toBe("UNAUTHENTICATED");
+
+    const unauthenticatedMe = await api.get("/api/auth/me");
+    expect(unauthenticatedMe.status).toBe(401);
+    expect(unauthenticatedMe.body.error.code).toBe("UNAUTHENTICATED");
 
     const missingRefreshToken = await api.post("/api/auth/refresh");
     expect(missingRefreshToken.status).toBe(401);
@@ -412,6 +424,17 @@ describe("auth API integration", () => {
     };
 
     const firstSession = await login();
+    const currentUser = await api
+      .get("/api/auth/me")
+      .set("Cookie", firstSession.accessCookie);
+    expect(currentUser.status).toBe(200);
+    expect(currentUser.body.data.user).toEqual({
+      id: userId,
+      name: "Integration User",
+      email: "integration@example.com",
+      isEmailVerified: true,
+    });
+
     const refreshed = await api
       .post("/api/auth/refresh")
       .set("Cookie", firstSession.refreshCookie);

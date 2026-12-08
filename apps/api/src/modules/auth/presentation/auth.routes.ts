@@ -13,6 +13,8 @@ import { validateRequest } from "../../../shared/middleware/validate-request.js"
 import { createRequireAuthMiddleware } from "./middleware/require-auth.middleware.js";
 
 type AuthRouteDependencies = {
+  getUserById: Parameters<typeof createAuthController>[0]["getUserById"];
+
   registerUserWithVerification: Parameters<
     typeof createAuthController
   >[0]["registerUserWithVerification"];
@@ -62,6 +64,7 @@ export const createAuthRouter = (dependencies: AuthRouteDependencies) => {
 
   router.post("/refresh", controller.refresh);
 
+  router.get("/me", dependencies.requireAuth, controller.me);
   router.post("/logout", dependencies.requireAuth, controller.logout);
   router.post("/logout-all", dependencies.requireAuth, controller.logoutAll);
 

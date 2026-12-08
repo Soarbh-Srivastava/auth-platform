@@ -2,8 +2,16 @@ import type { Request, Response, NextFunction } from "express";
 import type { RegisterInput } from "@auth-platform/contracts";
 
 import { setAuthCookies, clearAuthCookies } from "./utils/auth-cookies.js";
+import { createAppError } from "../../../shared/errors/app-error.js";
 
 type AuthControllerDependencies = {
+  getUserById: (userId: string) => Promise<{
+    id: string;
+    name: string;
+    email: string;
+    isEmailVerified: boolean;
+  } | null>;
+
   registerUserWithVerification: (input: RegisterInput) => Promise<{
     id: string;
     name: string;
@@ -51,6 +59,38 @@ type AuthControllerDependencies = {
 export const createAuthController = (
   dependencies: AuthControllerDependencies,
 ) => ({
+  me: async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth as { userId: string } | undefined;
+
+      if (!auth) {
+        return next(
+          createAppError(401, "UNAUTHENTICATED", "Authentication required"),
+        );
+      }
+
+      const user = await dependencies.getUserById(auth.userId);
+
+      if (!user) {
+        return next(createAppError(404, "USER_NOT_FOUND", "User not found"));
+      }
+
+      res.status(200).json({
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            isEmailVerified: user.isEmailVerified,
+          },
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   register: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const user = await dependencies.registerUserWithVerification(req.body);

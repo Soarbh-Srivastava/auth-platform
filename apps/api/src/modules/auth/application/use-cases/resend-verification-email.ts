@@ -8,7 +8,7 @@ type ResendVerificationDependencies = {
   userRepository: UserRepository;
   verificationTokenRepository: VerificationTokenRepository;
   emailProvider: EmailProvider;
-  apiUrl: string;
+  clientUrl: string;
 };
 
 export const createResendVerificationEmail = (
@@ -32,10 +32,7 @@ export const createResendVerificationEmail = (
       expiresAt: generated.expiresAt,
     });
 
-    const verificationUrl = new URL(
-      "/api/auth/verify-email",
-      dependencies.apiUrl,
-    );
+    const verificationUrl = new URL("/verify-email", dependencies.clientUrl);
 
     verificationUrl.searchParams.set("token", generated.token);
 

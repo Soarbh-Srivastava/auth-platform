@@ -63,7 +63,7 @@ export const createModules = () => {
     verificationTokenRepository,
     emailProvider,
     generateVerificationToken,
-    apiUrl: env.API_URL,
+    clientUrl: env.CLIENT_URL,
   });
 
   const verifyEmail = createVerifyEmail({
@@ -75,7 +75,7 @@ export const createModules = () => {
     userRepository,
     verificationTokenRepository,
     emailProvider,
-    apiUrl: env.API_URL,
+    clientUrl: env.CLIENT_URL,
   });
 
   const loginOtpRepository = createMongooseLoginOtpRepository();
@@ -129,6 +129,7 @@ export const createModules = () => {
   });
 
   const authRouter = createAuthRouter({
+    getUserById: userRepository.findById,
     registerUserWithVerification,
     verifyEmail,
     resendVerificationEmail,
